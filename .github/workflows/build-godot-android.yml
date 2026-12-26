@@ -1,0 +1,95 @@
+name: Ashen Grove Android APK
+
+on:
+  push:
+    branches: [godot-adventure-rpg]
+    paths:
+      - "godot-android/**"
+      - ".github/workflows/build-godot-android.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: godot-android
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android packages
+        run: |
+          yes | sdkmanager --licenses >/dev/null
+          sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0" "ndk;23.2.8568313" "cmake;3.10.2.4988404"
+
+      - name: Download Godot 4.4.1
+        run: |
+          mkdir -p "$RUNNER_TEMP/godot"
+          curl -fL --retry 3 "https://github.com/godotengine/godot-builds/releases/download/4.4.1-stable/Godot_v4.4.1-stable_linux.x86_64.zip" -o "$RUNNER_TEMP/godot/godot.zip"
+          unzip -q "$RUNNER_TEMP/godot/godot.zip" -d "$RUNNER_TEMP/godot"
+          chmod +x "$RUNNER_TEMP/godot/Godot_v4.4.1-stable_linux.x86_64"
+          echo "GODOT_BIN=$RUNNER_TEMP/godot/Godot_v4.4.1-stable_linux.x86_64" >> "$GITHUB_ENV"
+
+      - name: Install matching Android export templates
+        run: |
+          curl -fL --retry 3 "https://github.com/godotengine/godot-builds/releases/download/4.4.1-stable/Godot_v4.4.1-stable_export_templates.tpz" -o "$RUNNER_TEMP/godot/templates.tpz"
+          mkdir -p "$RUNNER_TEMP/godot/templates"
+          unzip -q "$RUNNER_TEMP/godot/templates.tpz" -d "$RUNNER_TEMP/godot/templates"
+          mkdir -p "$HOME/.local/share/godot/export_templates/4.4.1.stable"
+          if [ -d "$RUNNER_TEMP/godot/templates/templates" ]; then
+            cp -a "$RUNNER_TEMP/godot/templates/templates/." "$HOME/.local/share/godot/export_templates/4.4.1.stable/"
+          else
+            cp -a "$RUNNER_TEMP/godot/templates/." "$HOME/.local/share/godot/export_templates/4.4.1.stable/"
+          fi
+          ls -la "$HOME/.local/share/godot/export_templates/4.4.1.stable"
+
+      - name: Configure Godot Android SDK paths and debug signing
+        run: |
+          mkdir -p "$HOME/.config/godot" "$HOME/.android"
+          cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+          [resource]
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          export/android/java_sdk_path = "$JAVA_HOME"
+          EOF
+          keytool -genkeypair -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          echo "GODOT_ANDROID_KEYSTORE_DEBUG_PATH=$HOME/.android/debug.keystore" >> "$GITHUB_ENV"
+          echo "GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey" >> "$GITHUB_ENV"
+          echo "GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android" >> "$GITHUB_ENV"
+
+      - name: Validate and import project
+        run: |
+          "$GODOT_BIN" --version
+          "$GODOT_BIN" --headless --editor --path "$PWD" --quit
+
+      - name: Export Android ARM64 APK
+        run: |
+          mkdir -p build
+          "$GODOT_BIN" --headless --path "$PWD" --export-debug "Android" build/AshenGrove.apk
+          test -s build/AshenGrove.apk
+          test "$(stat -c%s build/AshenGrove.apk)" -gt 500000
+          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose build/AshenGrove.apk
+          sha256sum build/AshenGrove.apk
+          "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging build/AshenGrove.apk | head -12
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ashen-grove-android-apk
+          path: godot-android/build/AshenGrove.apk
+          if-no-files-found: error
+          retention-days: 30
