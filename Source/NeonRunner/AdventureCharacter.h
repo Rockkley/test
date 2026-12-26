@@ -14,10 +14,7 @@ public:
     virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
     void MoveForward(float Value);
     void MoveRight(float Value);
-    void StepForward();
-    void StepBack();
-    void StepLeft();
-    void StepRight();
+    void SetTouchMovement(float Forward, float Right);
     void Interact();
     void Attack();
     void SetNotice(const FString& Text);
@@ -25,6 +22,7 @@ public:
 private:
     UPROPERTY(VisibleAnywhere) TObjectPtr<class USpringArmComponent> CameraBoom;
     UPROPERTY(VisibleAnywhere) TObjectPtr<class UCameraComponent> FollowCamera;
+    UPROPERTY(VisibleAnywhere) TObjectPtr<class UStaticMeshComponent> CharacterVisual;
     int32 MoonleafCount = 0;
     int32 Gold = 0;
     int32 Experience = 0;
@@ -33,6 +31,8 @@ private:
     bool bQuestStarted = false;
     bool bQuestCompleted = false;
     float LastAttackTime = -100.f;
+    float TouchForwardAxis = 0.f;
+    float TouchRightAxis = 0.f;
     FString CurrentNotice;
     class AAdventureObject* FindNearestObject(float MaxDistance, bool bEnemiesOnly = false) const;
 };
