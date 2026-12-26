@@ -63,18 +63,18 @@ void UAdventureHUD::NativeConstruct()
 
     AddControl(TEXT("UP"), FVector2D(34.f,-220.f),
         FOnButtonPressedEvent::FDelegate::CreateUObject(this,&UAdventureHUD::OnForwardPressed),
-        FSimpleDelegate::CreateUObject(this,&UAdventureHUD::OnForwardReleased));
+        FOnButtonReleasedEvent::FDelegate::CreateUObject(this,&UAdventureHUD::OnForwardReleased));
     AddControl(TEXT("DOWN"), FVector2D(34.f,-136.f),
-        FSimpleDelegate::CreateUObject(this,&UAdventureHUD::OnBackPressed),
-        FSimpleDelegate::CreateUObject(this,&UAdventureHUD::OnBackReleased));
+        FOnButtonPressedEvent::FDelegate::CreateUObject(this,&UAdventureHUD::OnBackPressed),
+        FOnButtonReleasedEvent::FDelegate::CreateUObject(this,&UAdventureHUD::OnBackReleased));
     AddControl(TEXT("LEFT"), FVector2D(144.f,-136.f),
-        FSimpleDelegate::CreateUObject(this,&UAdventureHUD::OnLeftPressed),
-        FSimpleDelegate::CreateUObject(this,&UAdventureHUD::OnLeftReleased));
+        FOnButtonPressedEvent::FDelegate::CreateUObject(this,&UAdventureHUD::OnLeftPressed),
+        FOnButtonReleasedEvent::FDelegate::CreateUObject(this,&UAdventureHUD::OnLeftReleased));
     AddControl(TEXT("RIGHT"), FVector2D(254.f,-136.f),
-        FSimpleDelegate::CreateUObject(this,&UAdventureHUD::OnRightPressed),
-        FSimpleDelegate::CreateUObject(this,&UAdventureHUD::OnRightReleased));
-    AddAction(TEXT("INTERACT"), FVector2D(-150.f,-136.f), FSimpleDelegate::CreateUObject(this,&UAdventureHUD::OnInteract));
-    AddAction(TEXT("ATTACK"), FVector2D(-150.f,-220.f), FSimpleDelegate::CreateUObject(this,&UAdventureHUD::OnAttack));
+        FOnButtonPressedEvent::FDelegate::CreateUObject(this,&UAdventureHUD::OnRightPressed),
+        FOnButtonReleasedEvent::FDelegate::CreateUObject(this,&UAdventureHUD::OnRightReleased));
+    AddAction(TEXT("INTERACT"), FVector2D(-150.f,-136.f), FOnButtonClickedEvent::FDelegate::CreateUObject(this,&UAdventureHUD::OnInteract));
+    AddAction(TEXT("ATTACK"), FVector2D(-150.f,-220.f), FOnButtonClickedEvent::FDelegate::CreateUObject(this,&UAdventureHUD::OnAttack));
 }
 
 void UAdventureHUD::SetStatus(const FString& Text)
