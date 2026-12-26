@@ -1,0 +1,1 @@
+Temporary build marker after adding explicit debug-keystore fallback and verbose Godot Android export logging.
