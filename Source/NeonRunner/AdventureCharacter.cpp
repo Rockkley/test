@@ -78,13 +78,13 @@ void AAdventureCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInput
 void AAdventureCharacter::MoveForward(float Value)
 {
     if (Controller && !FMath::IsNearlyZero(Value))
-        AddMovementInput(FRotationMatrix(Controller->GetControlRotation()).GetUnitAxis(EAxis::X), Value);
+        AddMovementInput(FRotationMatrix(FRotator(0.f, Controller->GetControlRotation().Yaw, 0.f)).GetUnitAxis(EAxis::X), Value);
 }
 
 void AAdventureCharacter::MoveRight(float Value)
 {
     if (Controller && !FMath::IsNearlyZero(Value))
-        AddMovementInput(FRotationMatrix(Controller->GetControlRotation()).GetUnitAxis(EAxis::Y), Value);
+        AddMovementInput(FRotationMatrix(FRotator(0.f, Controller->GetControlRotation().Yaw, 0.f)).GetUnitAxis(EAxis::Y), Value);
 }
 
 void AAdventureCharacter::SetTouchMovement(float Forward, float Right)
@@ -102,6 +102,7 @@ AAdventureObject* AAdventureCharacter::FindNearestObject(float MaxDistance, bool
         AAdventureObject* Candidate = *It;
         if (!IsValid(Candidate) || Candidate->IsConsumed()) continue;
         if (bEnemiesOnly && Candidate->GetObjectType() != EAdventureObjectType::Enemy) continue;
+        if (!bEnemiesOnly && Candidate->GetObjectType() == EAdventureObjectType::Decoration) continue;
         const float Distance = FVector::Dist(GetActorLocation(), Candidate->GetActorLocation());
         if (Distance < BestDistance)
         {
