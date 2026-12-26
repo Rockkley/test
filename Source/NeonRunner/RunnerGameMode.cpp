@@ -70,12 +70,12 @@ void ARunnerGameMode::BuildStartingGrove()
               FLinearColor(0.25f,0.8f,1.f), TEXT("Forest wisp"));
 
     ADirectionalLight* Sun = GetWorld()->SpawnActor<ADirectionalLight>(FVector(0,0,1600.f), FRotator(-48.f,-35.f,0.f));
-    if (Sun) Sun->GetLightComponent()->SetIntensity(6.0f);
+    if (Sun && Sun->GetComponent()) Sun->GetComponent()->SetIntensity(35000.f);
     APointLight* CampLight = GetWorld()->SpawnActor<APointLight>(FVector(700.f,520.f,270.f), FRotator::ZeroRotator);
-    if (CampLight)
+    if (CampLight && CampLight->PointLightComponent)
     {
-        CampLight->GetLightComponent()->SetIntensity(2200.f);
-        CampLight->GetLightComponent()->SetAttenuationRadius(900.f);
-        CampLight->GetLightComponent()->SetLightColor(FLinearColor(1.f,0.58f,0.25f));
+        CampLight->PointLightComponent->SetIntensity(2200.f);
+        CampLight->PointLightComponent->SetAttenuationRadius(900.f);
+        CampLight->PointLightComponent->SetLightColor(FLinearColor(1.f,0.58f,0.25f));
     }
 }
