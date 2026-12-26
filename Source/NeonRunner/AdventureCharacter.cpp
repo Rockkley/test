@@ -1,13 +1,15 @@
 #include "AdventureCharacter.h"
 #include "AdventureObject.h"
+#include "AdventurePlayerController.h"
 #include "Camera/CameraComponent.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Components/CapsuleComponent.h"
+#include "Components/StaticMeshComponent.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
-#include "InputCoreTypes.h"
-#include "AdventurePlayerController.h"
+#include "UObject/ConstructorHelpers.h"
+#include "Materials/MaterialInstanceDynamic.h"
 
 AAdventureCharacter::AAdventureCharacter()
 {
@@ -19,6 +21,23 @@ AAdventureCharacter::AAdventureCharacter()
     GetCharacterMovement()->MaxWalkSpeed = 470.f;
     GetCharacterMovement()->JumpZVelocity = 590.f;
     GetCharacterMovement()->AirControl = 0.25f;
+
+    CharacterVisual = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("CharacterVisual"));
+    CharacterVisual->SetupAttachment(GetCapsuleComponent());
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> Body(TEXT("/Engine/BasicShapes/Capsule.Capsule"));
+    if (Body.Succeeded()) CharacterVisual->SetStaticMesh(Body.Object);
+    CharacterVisual->SetRelativeLocation(FVector(0.f, 0.f, -4.f));
+    CharacterVisual->SetRelativeScale3D(FVector(0.78f, 0.78f, 0.92f));
+    CharacterVisual->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    if (UMaterialInterface* BaseMaterial = CharacterVisual->GetMaterial(0))
+    {
+        if (UMaterialInstanceDynamic* Material = UMaterialInstanceDynamic::Create(BaseMaterial, this))
+        {
+            Material->SetVectorParameterValue(TEXT("Color"), FLinearColor(0.13f, 0.28f, 0.55f));
+            Material->SetVectorParameterValue(TEXT("BaseColor"), FLinearColor(0.13f, 0.28f, 0.55f));
+            CharacterVisual->SetMaterial(0, Material);
+        }
+    }
 
     CameraBoom = CreateDefaultSubobject<USpringArmComponent>(TEXT("CameraBoom"));
     CameraBoom->SetupAttachment(RootComponent);
@@ -34,12 +53,16 @@ AAdventureCharacter::AAdventureCharacter()
 void AAdventureCharacter::BeginPlay()
 {
     Super::BeginPlay();
-    CurrentNotice = TEXT("Find the forest keeper. Your first quest awaits.");
+    CurrentNotice = TEXT("Find the Forest Keeper. Your first quest awaits.");
 }
 
 void AAdventureCharacter::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
+    if (Controller && !FMath::IsNearlyZero(TouchForwardAxis))
+        MoveForward(TouchForwardAxis);
+    if (Controller && !FMath::IsNearlyZero(TouchRightAxis))
+        MoveRight(TouchRightAxis);
 }
 
 void AAdventureCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
@@ -64,10 +87,11 @@ void AAdventureCharacter::MoveRight(float Value)
         AddMovementInput(FRotationMatrix(Controller->GetControlRotation()).GetUnitAxis(EAxis::Y), Value);
 }
 
-void AAdventureCharacter::StepForward() { AddMovementInput(GetActorForwardVector(), 1.f, true); }
-void AAdventureCharacter::StepBack() { AddMovementInput(GetActorForwardVector(), -1.f, true); }
-void AAdventureCharacter::StepLeft() { AddMovementInput(GetActorRightVector(), -1.f, true); }
-void AAdventureCharacter::StepRight() { AddMovementInput(GetActorRightVector(), 1.f, true); }
+void AAdventureCharacter::SetTouchMovement(float Forward, float Right)
+{
+    TouchForwardAxis = FMath::Clamp(Forward, -1.f, 1.f);
+    TouchRightAxis = FMath::Clamp(Right, -1.f, 1.f);
+}
 
 AAdventureObject* AAdventureCharacter::FindNearestObject(float MaxDistance, bool bEnemiesOnly) const
 {
