@@ -1,0 +1,33 @@
+name: UE5 Android Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ue5-neon-runner]
+
+jobs:
+  package:
+    # Requires a self-hosted Windows runner with UE 5.4 installed and Android SDK/NDK configured.
+    runs-on: [self-hosted, windows, unreal-engine-5, android]
+    env:
+      UE_ROOT: ${{ vars.UE_ROOT }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate Unreal installation
+        shell: pwsh
+        run: |
+          if (-not $env:UE_ROOT) { throw "Set repository variable UE_ROOT to the Unreal Engine installation directory." }
+          $uat = Join-Path $env:UE_ROOT "Engine\Build\BatchFiles\RunUAT.bat"
+          if (-not (Test-Path $uat)) { throw "RunUAT.bat not found: $uat" }
+      - name: Package Android ARM64
+        shell: pwsh
+        run: |
+          $uat = Join-Path $env:UE_ROOT "Engine\Build\BatchFiles\RunUAT.bat"
+          & $uat BuildCookRun -project="$PWD\NeonRunner.uproject" -noP4 -platform=Android -clientconfig=Shipping -cook -build -stage -pak -archive -package -archivedirectory="$PWD\Artifacts" -target=NeonRunner -utf8output
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: neon-runner-android
+          path: Artifacts/**/*.apk
+          if-no-files-found: error
+          retention-days: 30
