@@ -2,7 +2,7 @@
   "FileVersion": 3,
   "EngineAssociation": "5.4",
   "Category": "Games",
-  "Description": "Neon Runner - mobile 3D endless runner",
+  "Description": "Ashen Grove - a third-person adventure RPG for Android",
   "Modules": [
     { "Name": "NeonRunner", "Type": "Runtime", "LoadingPhase": "Default" }
   ],
