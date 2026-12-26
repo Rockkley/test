@@ -12,7 +12,6 @@ ARunnerGameMode::ARunnerGameMode()
 {
     DefaultPawnClass = AAdventureCharacter::StaticClass();
     PlayerControllerClass = AAdventurePlayerController::StaticClass();
-    DefaultPlayerName = TEXT("Wanderer");
 }
 
 void ARunnerGameMode::BeginPlay()
@@ -33,7 +32,7 @@ void ARunnerGameMode::BuildStartingGrove()
     };
 
     // Forest floor and a winding stone path.
-    SpawnProp(FVector(0,0,-80), FVector(26,22,0.7f), EAdventureObjectType::Decoration, FLinearColor(0.06f,0.12f,0.08f), TEXT("Forest ground"));
+    SpawnProp(FVector(0,0,-80), FVector(70,55,0.7f), EAdventureObjectType::Decoration, FLinearColor(0.06f,0.12f,0.08f), TEXT("Forest ground"));
     for (int32 i=0; i<7; ++i)
         SpawnProp(FVector(260.f + i*360.f, 0.f, -28.f), FVector(1.65f,1.15f,0.12f),
                   EAdventureObjectType::Decoration, FLinearColor(0.28f,0.27f,0.23f), TEXT("Old stone path"));
