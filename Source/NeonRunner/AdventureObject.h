@@ -28,6 +28,9 @@ public:
     int32 GetHealth() const { return Health; }
 private:
     UPROPERTY(VisibleAnywhere) TObjectPtr<class UStaticMeshComponent> Mesh;
+    UPROPERTY() TObjectPtr<class UStaticMesh> SphereAsset;
+    UPROPERTY() TObjectPtr<class UStaticMesh> CylinderAsset;
+    UPROPERTY() TObjectPtr<class UStaticMesh> CapsuleAsset;
     UPROPERTY() TObjectPtr<class UMaterialInstanceDynamic> DynamicMaterial;
     EAdventureObjectType ObjectType = EAdventureObjectType::Decoration;
     FString DisplayName;
