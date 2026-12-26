@@ -30,7 +30,7 @@ void UAdventureHUD::NativeConstruct()
     NoticeSlot->SetOffsets(FMargin(-360.f, -145.f, 720.f, 110.f));
 
     auto AddControl = [this, Root](const TCHAR* Label, const FVector2D& Position,
-                                   FSimpleDelegate Pressed, FSimpleDelegate Released)
+                                   FOnButtonPressedEvent::FDelegate Pressed, FOnButtonReleasedEvent::FDelegate Released)
     {
         UButton* Button = WidgetTree->ConstructWidget<UButton>(UButton::StaticClass());
         UTextBlock* Text = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass());
@@ -46,7 +46,7 @@ void UAdventureHUD::NativeConstruct()
         Slot->SetSize(FVector2D(104.f, 72.f));
     };
     auto AddAction = [this, Root](const TCHAR* Label, const FVector2D& Position,
-                                  FSimpleDelegate Clicked)
+                                  FOnButtonClickedEvent::FDelegate Clicked)
     {
         UButton* Button = WidgetTree->ConstructWidget<UButton>(UButton::StaticClass());
         UTextBlock* Text = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass());
@@ -62,7 +62,7 @@ void UAdventureHUD::NativeConstruct()
     };
 
     AddControl(TEXT("UP"), FVector2D(34.f,-220.f),
-        FSimpleDelegate::CreateUObject(this,&UAdventureHUD::OnForwardPressed),
+        FOnButtonPressedEvent::FDelegate::CreateUObject(this,&UAdventureHUD::OnForwardPressed),
         FSimpleDelegate::CreateUObject(this,&UAdventureHUD::OnForwardReleased));
     AddControl(TEXT("DOWN"), FVector2D(34.f,-136.f),
         FSimpleDelegate::CreateUObject(this,&UAdventureHUD::OnBackPressed),
