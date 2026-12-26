@@ -465,12 +465,12 @@ func _update_enemies(delta: float) -> void:
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventScreenDrag:
-		var screen_height := get_viewport_rect().size.y
+		var screen_height := get_viewport().get_visible_rect().size.y
 		if event.position.y < screen_height * 0.70:
 			camera_pivot.rotation.y -= event.relative.x * 0.005
 			camera.rotation.x = clampf(camera.rotation.x - event.relative.y * 0.0025, -0.72, -0.12)
 	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
-		mouse_dragging = event.pressed and event.position.y < get_viewport_rect().size.y * 0.70
+		mouse_dragging = event.pressed and event.position.y < get_viewport().get_visible_rect().size.y * 0.70
 	elif event is InputEventMouseMotion and mouse_dragging:
 		camera_pivot.rotation.y -= event.relative.x * 0.006
 		camera.rotation.x = clampf(camera.rotation.x - event.relative.y * 0.003, -0.72, -0.12)
