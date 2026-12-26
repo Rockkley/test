@@ -1,0 +1,10 @@
+{
+  "FileVersion": 3,
+  "EngineAssociation": "5.4",
+  "Category": "Games",
+  "Description": "Neon Runner - mobile 3D endless runner",
+  "Modules": [
+    { "Name": "NeonRunner", "Type": "Runtime", "LoadingPhase": "Default" }
+  ],
+  "TargetPlatforms": ["Android"]
+}
