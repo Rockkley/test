@@ -2,18 +2,18 @@ name: UE5 Android Build
 
 on:
   workflow_dispatch:
-  push:
-    branches: [ue5-neon-runner]
 
 jobs:
   package:
-    # Requires a self-hosted Windows runner with UE 5.4 installed and Android SDK/NDK configured.
+    # Requires a self-hosted Windows runner with UE5 and Android SDK/NDK installed.
     runs-on: [self-hosted, windows, unreal-engine-5, android]
     env:
       UE_ROOT: ${{ vars.UE_ROOT }}
     steps:
       - uses: actions/checkout@v4
-      - name: Validate Unreal installation
+        with:
+          ref: ue5-adventure-rpg
+      - name: Validate Unreal and Android toolchains
         shell: pwsh
         run: |
           if (-not $env:UE_ROOT) { throw "Set repository variable UE_ROOT to the Unreal Engine installation directory." }
@@ -23,11 +23,18 @@ jobs:
         shell: pwsh
         run: |
           $uat = Join-Path $env:UE_ROOT "Engine\Build\BatchFiles\RunUAT.bat"
-          & $uat BuildCookRun -project="$PWD\NeonRunner.uproject" -noP4 -platform=Android -clientconfig=Shipping -cook -build -stage -pak -archive -package -archivedirectory="$PWD\Artifacts" -target=NeonRunner -utf8output
+          & $uat BuildCookRun -project="$PWD\NeonRunner.uproject" -noP4 -platform=Android -clientconfig=Development -cook -build -stage -pak -archive -package -archivedirectory="$PWD\Artifacts" -target=NeonRunner -utf8output
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Verify APK
+        shell: pwsh
+        run: |
+          $apk = Get-ChildItem "$PWD\Artifacts" -Filter *.apk -Recurse | Select-Object -First 1
+          if (-not $apk) { throw "No APK was produced." }
+          Write-Host "APK: $($apk.FullName), bytes: $($apk.Length)"
+          if ($apk.Length -lt 500000) { throw "APK is suspiciously small." }
       - uses: actions/upload-artifact@v4
         with:
-          name: neon-runner-android
+          name: ashen-grove-android-apk
           path: Artifacts/**/*.apk
           if-no-files-found: error
           retention-days: 30
