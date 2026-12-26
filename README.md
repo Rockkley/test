@@ -1,15 +1,30 @@
-# Neon Runner — Unreal Engine 5
+# Ashen Grove — Adventure RPG (Unreal Engine 5)
 
-A native UE5 Android game prototype on branch `ue5-neon-runner`.
+A native Unreal Engine 5 third-person adventure RPG prototype for Android. Project branch: `ue5-adventure-rpg`.
 
-## Direction
-A 3-lane 3D endless runner: automatic forward movement, lane switching, jumps, obstacles and collectible energy orbs. The project is configured for Android ARM64 and mobile rendering.
+## Vertical slice
+- Third-person character with follow camera and free movement.
+- Starting forest grove with a path, trees, a keeper's cabin, treasure and hostile forest wisps.
+- First quest: speak with the Forest Keeper, collect three Moonleaf herbs, return for a reward.
+- Inventory counters for herbs and gold, character level, XP and health.
+- Simple melee combat against forest wisps.
+- On-screen touch buttons for movement, interaction and attack; keyboard controls for editor testing.
 
-## Engine
-Project descriptor targets Unreal Engine 5.4. Open `NeonRunner.uproject` in UE 5.4 or a compatible later 5.x release.
+## Controls
+- WASD: move; Space: jump; E: interact; F: attack.
+- Android: use the on-screen directional, INTERACT and ATTACK buttons.
 
-## Current implementation status
-This is an initial C++ foundation, not a finished or tested game. The character, follow camera, procedural track tiles, obstacle/pickup spawning and game mode are present. Touch gesture routing, obstacle hit/game-over handling, pickup scoring, UI, materials, sound, polished level design and device performance testing remain to be implemented.
+## Engine and Android
+The project targets Unreal Engine 5.4 and Android ARM64. It currently uses engine primitive meshes as blockout art. This is a playable-systems prototype, not a polished or content-complete RPG.
 
-## Android packaging
-A valid APK must be packaged by Unreal Automation Tool (UAT) from an installed UE5 environment with Android SDK/NDK configured. A standard GitHub-hosted runner does not include Unreal Engine. The workflow `.github/workflows/build-android.yml` expects a self-hosted Windows runner labelled `self-hosted, windows, unreal-engine-5, android` and repository variable `UE_ROOT` pointing to the UE installation.
+## Build requirements and status
+APK packaging requires a licensed UE5 installation plus Android SDK/NDK and Java configured for the selected engine release. Unreal Engine 5 is not installed in the available build environment, so no compile or Android package has been produced or tested.
+
+The workflow at `.github/workflows/build-android.yml` is a self-hosted packaging template. It requires a self-hosted Windows runner labelled `self-hosted, windows, unreal-engine-5, android` and the repository variable `UE_ROOT` pointing to the Unreal Engine installation directory. Ordinary GitHub-hosted runners do not provide UE5.
+
+## Known prototype limitations
+- Temporary primitive art; no production character/environment assets or animation blueprint.
+- Combat is proximity-based. Enemies do not yet have AI or damage the player.
+- Touch movement buttons are discrete movement taps; there is no virtual joystick or camera swipe.
+- No save/load, audio, map transitions, crafting or extended questline.
+- The C++ project has not been compiled or tested in UE5 or on a physical Android device.
