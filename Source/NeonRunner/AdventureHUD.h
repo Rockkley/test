@@ -14,11 +14,15 @@ public:
 private:
     UPROPERTY() TObjectPtr<class UTextBlock> StatusText;
     UPROPERTY() TObjectPtr<class UTextBlock> NoticeText;
-    UFUNCTION() void OnForward();
-    UFUNCTION() void OnBack();
-    UFUNCTION() void OnLeft();
-    UFUNCTION() void OnRight();
+    UFUNCTION() void OnForwardPressed();
+    UFUNCTION() void OnForwardReleased();
+    UFUNCTION() void OnBackPressed();
+    UFUNCTION() void OnBackReleased();
+    UFUNCTION() void OnLeftPressed();
+    UFUNCTION() void OnLeftReleased();
+    UFUNCTION() void OnRightPressed();
+    UFUNCTION() void OnRightReleased();
     UFUNCTION() void OnInteract();
     UFUNCTION() void OnAttack();
-    void MovePressed(int32 Direction);
+    void SetMovement(float Forward, float Right);
 };
